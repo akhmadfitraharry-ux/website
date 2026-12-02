@@ -125,7 +125,7 @@ async function tk(){if(Date.now()>FB.exp){const r=await fetch('https://securetok
 async function push(){const t=Date.now(),k=await tk(),r=await fetch(FB.url+'/state.json?auth='+k,{method:'PUT',body:JSON.stringify(JSON.stringify(S))});if(!r.ok)throw 0;
  await fetch(FB.url+'/ver.json?auth='+k,{method:'PUT',body:JSON.stringify({d:DEV,t})});localStorage.fbt=t;setSt('Tersinkron')}
 async function pull(){const v=await(await fetch(FB.url+'/state.json?auth='+await tk())).json();if(v){S=JSON.parse(v);localStorage.setItem(LS,v);if(A&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))adm();setSt('Tersinkron')}}
-async function cStart(){const r=await fetch(FB.url+'/state.json?auth='+FB.tok);if(!r.ok)throw new Error('Database menolak akses ('+r.status+'). Periksa URL dan aturan database.');const v=await r.json();
+async function cStart(){const r=await fetch(FB.url+'/state.json?auth='+FB.tok);if(!r.ok){let t='';try{t=(await r.json()).error||''}catch(e){}throw new Error('Database menolak akses ('+r.status+(t?': '+t:'')+'). Periksa aturan database dan API Key.')}const v=await r.json();
  if(v==null)await push();else{const R=JSON.parse(v);if(!localStorage.fbt&&S.sis.length&&JSON.stringify(R)!=JSON.stringify(S)&&!confirm('Data sudah ada di server.\nOK = pakai data server.\nBatal = timpa server dengan data perangkat ini.'))await push();else{S=R;localStorage.setItem(LS,v);localStorage.fbt=Date.now()}}
  stream()}
 async function stream(){if(!FB)return;if(FB.es)FB.es.close();let es;try{es=FB.es=new EventSource(FB.url+'/ver.json?auth='+await tk())}catch(e){return}
